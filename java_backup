@@ -1,0 +1,477 @@
+package fof;
+
+public class Location {
+
+    private String floor;
+    private String stock;
+
+    public Location(String floor, String stock) {
+
+        this.floor = floor;
+        this.stock = stock;
+    }
+    
+
+	public String getFloor() {
+        return floor;
+    }
+
+    public String getStock() {
+        return stock;
+    }
+
+}
+
+
+package fof;
+
+public class OtherShop {
+
+    private String shopName;
+    private String color;
+    private int size;
+    private int quantity;
+
+    public OtherShop(String shopName,
+                     String color,
+                     int size,
+                     int quantity) {
+
+        this.shopName = shopName;
+        this.color = color;
+        this.size = size;
+        this.quantity = quantity;
+    }
+
+	public String getShopName() {
+        return shopName;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+}
+
+
+package fof;
+
+public class Product {
+
+    private String number;
+    private String name;
+    private int size;
+    private String color;
+    private int quantity;
+
+    public Product(String number, String name,
+                   int size, String color, int quantity) {
+
+        this.number = number;
+        this.name = name;
+        this.size = size;
+        this.color = color;
+        this.quantity = quantity;
+
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+}
+package controller;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import fof.Location;
+import fof.OtherShop;
+import fof.Product;
+
+public class BrandController {
+
+    private ArrayList<Product> productList;
+    
+    private final String FILE_NAME = "productList.txt";
+    private final String FILE_NAME2 = "locationMap.txt";
+    private final String FILE_NAME3 = "otherShopList.txt";
+    private HashMap<String, Location> locationMap;
+    private HashMap<String, ArrayList<OtherShop>> otherShopMap;
+
+
+	
+	private void addList(Product product) {
+		
+		productList.add(product);
+    }
+			
+	
+
+    public BrandController(){
+
+        productList = new ArrayList<>();
+        locationMap = new HashMap<>();
+        otherShopMap = new HashMap<>();
+        fileLoad();
+        fileLoad2();
+        fileLoad3();
+
+    }
+
+        private void fileLoad(){
+        	try(BufferedReader br = new BufferedReader(new FileReader(FILE_NAME))){
+        		String content;
+        		while((content = br.readLine())!= null) {
+        			if(content.contains(",")) {
+        				String[]datas = content.split(",");
+        				
+        				addList(new Product(datas[0],datas[1], Integer.valueOf( datas[2]),datas[3], Integer.valueOf(datas[4])));
+        				
+        			}
+        		}
+        	}catch(IOException e) {
+        		e.printStackTrace();
+        	}
+        	}
+        
+        	private void fileLoad2(){
+            	try(BufferedReader br = new BufferedReader(new FileReader(FILE_NAME2))){
+            		String content;
+            		while((content = br.readLine())!= null) {
+            			if(content.contains(",")) {
+            				String[]datas = content.split(",");
+            				
+            				addList2(datas[0], new Location(datas[1],datas[2]));
+            				
+            			}
+            		}
+            	}catch(IOException e) {
+            		e.printStackTrace();
+            	}
+        	}
+	
+            	private void fileLoad3(){
+                	try(BufferedReader br = new BufferedReader(new FileReader(FILE_NAME3))){
+                		String content;
+                		while((content = br.readLine())!= null) {
+                			if(content.contains(",")) {
+                				String[]datas = content.split(",");
+                				
+                				addList3(datas[0], new OtherShop(datas[1],datas[2],Integer.valueOf(datas[3]),Integer.valueOf(datas[4])));
+                				
+                			}
+                		}
+                	}catch(IOException e) {
+                		e.printStackTrace();
+                	}
+    	
+        	/*for(String[] p : productData){
+
+            productList.add(new Product(
+                    p[0],
+                    p[1],
+                    Integer.parseInt(p[2]),
+                    p[3],
+                    Integer.parseInt(p[4])));
+
+        }
+
+        String[][] locationData = {
+
+            {"KAG301A","F01","S01"},
+            {"CKG201C","F02","S02"},
+            {"HWG510A","F03","S03"},
+            {"BWG302G","F04","S04"},
+            {"HNG710A","F05","S05"},
+            {"TJG640J","T01","S06"},
+            {"TWG310A","T02","S07"},
+            {"TCG210C","T03","S08"},
+            {"WHG904G","H01","S09"},
+            {"THG451G","H02","S10"},
+            {"OWG621A","H03","S11"},
+            {"JKG701G","H04","S12"}
+
+        };
+
+        for(String[] l : locationData){
+
+            locationMap.put(
+                    l[0],
+                    new Location(l[1], l[2]));
+
+        }
+
+        String[][] othershopData = {
+
+            {"KAG301A","강남점","Black","95","3"},
+            {"KAG301A","홍대점","White","95","2"},
+            {"KAG301A","고양점","Black","100","4"},
+
+            {"CKG201C","홍대점","White","90","5"},
+            {"CKG201C","중계점","Black","95","1"},
+
+            {"HWG510A","강남점","Blue","100","6"},
+            {"HWG510A","고양점","White","95","2"}
+
+        };
+
+        for(String[] o : othershopData){
+
+            ArrayList<OtherShop> list = otherShopMap.get(o[0]);
+
+            if(list == null){
+
+                list = new ArrayList<>();
+                otherShopMap.put(o[0], list);
+
+            }
+
+            list.add(new OtherShop(
+
+                    o[1],
+                    o[2],
+                    Integer.parseInt(o[3]),
+                    Integer.parseInt(o[4])
+
+            ));
+        }*/
+        	}
+
+
+	private void addList3(String number, OtherShop otherShop) {
+		
+		ArrayList<OtherShop> list = otherShopMap.get(number);
+		
+		if(list == null) {
+			
+			ArrayList<OtherShop> newList = new ArrayList<>();
+			newList.add(otherShop);
+			
+			otherShopMap.put(number, newList);
+			
+		} else {
+			
+			list.add(otherShop);
+			
+			otherShopMap.put(number, list);
+			
+		}
+	}
+
+	private void addList2(String number, Location location) {
+				locationMap.put(number, location);
+				
+			}
+
+
+
+	public Product searchProduct(String number){
+        for(Product p : productList){
+
+            if(p.getNumber().equals(number)){
+                return p;
+            }
+        }
+        return null;
+    }
+	
+	
+    
+    
+    public Location searchLocation(String number){
+        return locationMap.get(number);
+
+    }
+    public ArrayList<OtherShop> searchOtherShop(String number){
+        return otherShopMap.get(number);
+
+    }
+
+}
+package view;
+
+public class Run {
+
+    public static void main(String[] args) {
+
+        SPAFindInventory view = new SPAFindInventory();
+        view.mainMenu();
+
+    }
+
+}
+
+
+package view;
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+import controller.BrandController;
+import fof.Location;
+import fof.OtherShop;
+import fof.Product;
+
+public class SPAFindInventory {
+
+    private Scanner sc = new Scanner(System.in);
+    private BrandController bc = new BrandController();
+
+    public void mainMenu() {	
+    
+
+        while (true) {
+
+            System.out.println("\n========== SPA 상품 조회 ==========");
+            System.out.println("1. 상품 조회");
+            System.out.println("0. 종료");
+            System.out.print("메뉴 선택 : ");
+
+            int menu = sc.nextInt();
+
+            switch (menu) {
+
+            case 1:
+                searchProduct();
+                break;
+
+            case 0:
+                System.out.println("프로그램을 종료합니다.");
+                return;
+
+            default:
+                System.out.println("잘못 입력했습니다.");
+
+            }
+        }
+    }
+
+    public void searchProduct() {
+    
+
+        System.out.print("\n품번 입력 : ");
+        String number = sc.next();
+
+        Product p = bc.searchProduct(number);
+
+        if (p == null) {
+
+            System.out.println("등록되지 않은 상품입니다.");
+            return;
+
+        }
+
+        Location l = bc.searchLocation(number);
+
+        System.out.println("\n===== 현재 매장 =====");
+
+        System.out.println("품번 : " + p.getNumber());
+        System.out.println("상품명 : " + p.getName());
+        System.out.println("색상 : " + p.getColor());
+        System.out.println("사이즈 : " + p.getSize());
+        System.out.println("수량 : " + p.getQuantity());
+
+        if (l != null) {
+
+            System.out.println("Floor : " + l.getFloor());
+            System.out.println("Stock : " + l.getStock());
+        } else
+        	System.out.println("등록된 위치가 없습니다.");
+
+        ArrayList<OtherShop> list = bc.searchOtherShop(number);
+
+        if (list == null || list.isEmpty()) {
+
+            System.out.println("\n타매장 재고가 없습니다.");
+            return;
+        }
+
+        System.out.println("\n===== 타매장 재고 =====");
+
+        for (OtherShop shop : list) {
+
+            System.out.println("매장 : " + shop.getShopName());
+            System.out.println("색상 : " + shop.getColor());
+            System.out.println("사이즈 : " + shop.getSize());
+            System.out.println("수량 : " + shop.getQuantity());
+            System.out.println("--------------------------");
+
+        }
+    }
+
+	}
+
+
+txt.
+
+  KAG301A,니트,95,Black,5
+CKG201C,가디건,90,White,3
+HWG510A,반팔,100,Blue,8
+BWG302G,반팔블라우스,90,Ivory,4
+HNG710A,나시,85,Pink,7
+TJG640J,청바지,28,Blue,6
+TWG310A,슬랙스,30,Black,5
+TCG210C,캐주얼바지,32,Beige,4
+WHG904G,치마,27,White,8
+THG451G,반바지,30,Gray,5
+OWG621A,원피스,55,Black,3
+JKG701G,자켓,95,Navy,2
+JKF401A,자켓,95,NAVY,2
+
+KAG301A,강남점,Black,95,3
+KAG301A,홍대점,White,95,2
+KAG301A,고양점,Black,100,4
+CKG201C,홍대점,White,90,5
+CKG201C,중계점,Black,95,1
+HWG510A,강남점,Blue,100,6
+HWG510A,고양점,White,95,2
+
+  KAG301A,F01,S01
+CKG201C,F02,S02
+HWG510A,F03,S03
+BWG302G,F04,S04
+HNG710A,F05,S05
+TJG640J,T01,S06
+TWG310A,T02,S07
+TCG210C,T03,S08
+WHG904G,H01,S09
+THG451G,H02,S10
+OWG621A,H03,S11
+JKG701G,H04,S12
+
+
+  
+  
+
+  
+
+
